@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FFFBEB;
+  color: #422006;
+}
+
+.input-gold {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #FDE047; /* gold-300 */
+  outline: none;
+  transition: all 0.15s;
+}
+.input-gold:focus {
+  border-color: #EAB308; /* gold-500 */
+  box-shadow: 0 0 0 2px #FEF08A; /* gold-200 */
+}
