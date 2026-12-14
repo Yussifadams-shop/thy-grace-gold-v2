@@ -8,6 +8,7 @@ import Transactions from './pages/Transactions'
 import Expenses from './pages/Expenses'
 import Loans from './pages/Loans'
 import Reports from './pages/Reports'
+import Users from './pages/Users'
 
 export default function App() {
   const { user, loading, isAdmin } = useAuth()
@@ -31,20 +32,7 @@ export default function App() {
       {page === 'expenses' && <Expenses />}
       {page === 'loans' && <Loans />}
       {page === 'reports' && isAdmin && <Reports />}
-      {page === 'users' && isAdmin && <Placeholder title="Users" />}
+      {page === 'users' && isAdmin && <Users />}
     </Layout>
-  )
-}
-
-function Placeholder({ title }) {
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-gold-900">{title}</h2>
-      <div className="mt-4 bg-white rounded-2xl shadow border border-gold-200 p-6">
-        <p className="text-sm text-gold-700">
-          The {title} module will be built in a coming step.
-        </p>
-      </div>
-    </div>
   )
 }
