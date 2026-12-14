@@ -55,7 +55,7 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
     const total = grams * rate
     const paid = Number(paidAmount) || 0
     return {
-      grams: grams,
+      grams,
       total: Math.round(total * 100) / 100,
       balance: Math.round((total - paid) * 100) / 100,
     }
@@ -71,7 +71,7 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
       weight_value: Number(weightValue),
       weight_unit: weightUnit,
       weight_grams: computed.grams,
-      purity: purity,
+      purity,
       rate_per_gram: Number(ratePerGram),
       total_amount: computed.total,
       paid_amount: Number(paidAmount) || 0,
@@ -91,18 +91,15 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
     }
 
     setSaving(false)
-    if (res.error) {
-      setError(res.error.message)
-      return
-    }
+    if (res.error) return setError(res.error.message)
     onSaved?.()
     onClose()
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl border border-gold-200 w-full max-w-2xl max-h-[92vh] overflow-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gold-100">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl shadow-xl border border-gold-200 max-h-[92vh] overflow-y-auto overscroll-contain">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gold-100 sticky top-0 bg-white">
           <h3 className="text-lg font-bold text-gold-900">
             {isEdit ? 'Edit Transaction' : 'New Gold Purchase'}
           </h3>
@@ -111,7 +108,7 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 pb-8">
           <Field label="Customer *">
             <select
               required
@@ -196,7 +193,6 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
             </Field>
           </div>
 
-          {/* Live calculation box */}
           <div className="bg-gold-50 border border-gold-200 rounded-xl p-4 text-sm">
             <div className="flex justify-between">
               <span className="text-gold-700">Weight in grams</span>
@@ -262,18 +258,18 @@ export default function TransactionForm({ transaction, onClose, onSaved }) {
             </p>
           )}
 
-          <div className="flex gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 border border-gold-300 text-gold-800 font-semibold py-2.5 rounded-lg hover:bg-gold-50"
+              className="sm:flex-1 border border-gold-300 text-gold-800 font-semibold py-2.5 rounded-lg hover:bg-gold-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-gold-600 hover:bg-gold-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg"
+              className="sm:flex-1 bg-gold-600 hover:bg-gold-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg"
             >
               {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Save Transaction'}
             </button>

@@ -44,7 +44,18 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function signIn(email, password) {
-    return supabase.auth.signInWithPassword({ email, password })
+    const result = await supabase.auth.signInWithPassword({ email, password })
+    if (!result.error && result.data?.user) {
+      try {
+        await supabase.from('login_history').insert({
+          user_id: result.data.user.id,
+          user_agent: navigator.userAgent,
+        })
+      } catch (e) {
+        console.warn('Login history insert failed:', e)
+      }
+    }
+    return result
   }
 
   async function signOut() {

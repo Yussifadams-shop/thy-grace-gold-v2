@@ -97,7 +97,6 @@ export default function Transactions() {
         />
       </div>
 
-      {/* Summary strip */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat label="Total weight" value={fmtWeight(totals.grams)} />
         <Stat label="Total value" value={fmtGHS(totals.total)} />
@@ -129,12 +128,12 @@ export default function Transactions() {
 
         {!loading && filtered.length > 0 && (
           <>
-            {/* Desktop table */}
             <div className="hidden md:block bg-white rounded-2xl border border-gold-200 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gold-100 text-gold-900">
                   <tr>
                     <th className="text-left px-3 py-3 font-semibold">Date</th>
+                    <th className="text-left px-3 py-3 font-semibold">Recorded</th>
                     <th className="text-left px-3 py-3 font-semibold">Customer</th>
                     <th className="text-right px-3 py-3 font-semibold">Weight</th>
                     <th className="text-right px-3 py-3 font-semibold">Rate/g</th>
@@ -148,6 +147,9 @@ export default function Transactions() {
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-t border-gold-100">
                       <td className="px-3 py-3 text-gold-800 whitespace-nowrap">{r.transaction_date}</td>
+                      <td className="px-3 py-3 text-gold-600 text-xs whitespace-nowrap">
+                        {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}
+                      </td>
                       <td className="px-3 py-3">
                         <div className="font-medium text-gold-900">{r.customers?.full_name || '—'}</div>
                         <div className="text-xs text-gold-600">{r.customers?.phone || ''}</div>
@@ -178,7 +180,6 @@ export default function Transactions() {
               </table>
             </div>
 
-            {/* Mobile cards */}
             <div className="md:hidden space-y-3">
               {filtered.map((r) => (
                 <div key={r.id} className="bg-white rounded-2xl border border-gold-200 p-4">
@@ -186,6 +187,9 @@ export default function Transactions() {
                     <div>
                       <p className="font-semibold text-gold-900">{r.customers?.full_name || '—'}</p>
                       <p className="text-xs text-gold-600">{r.transaction_date}</p>
+                      <p className="text-xs text-gold-500">
+                        Recorded {r.created_at ? new Date(r.created_at).toLocaleString() : '—'}
+                      </p>
                     </div>
                     <div className="flex gap-1">
                       <button onClick={() => openEdit(r)} className="p-2 rounded-lg bg-gold-50 text-gold-700">

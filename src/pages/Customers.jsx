@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import { useAuth } from '../context/AuthContext'
 import CustomerForm from '../components/CustomerForm'
 import { Plus, Search, Pencil, Trash2, Phone, IdCard, MapPin } from 'lucide-react'
 
 export default function Customers() {
+  const { isAdmin } = useAuth()
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,17 +53,13 @@ export default function Customers() {
   async function confirmDelete() {
     if (!deleting) return
     const { error } = await supabase.from('customers').delete().eq('id', deleting.id)
-    if (error) {
-      alert(error.message)
-    } else {
-      setCustomers((prev) => prev.filter((c) => c.id !== deleting.id))
-    }
+    if (error) alert(error.message)
+    else setCustomers((prev) => prev.filter((c) => c.id !== deleting.id))
     setDeleting(null)
   }
 
   return (
     <div>
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gold-900">Customers</h2>
@@ -77,7 +75,6 @@ export default function Customers() {
         </button>
       </div>
 
-      {/* Search */}
       <div className="mt-4 relative">
         <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gold-500" />
         <input
@@ -88,7 +85,6 @@ export default function Customers() {
         />
       </div>
 
-      {/* Content */}
       <div className="mt-4">
         {loading && (
           <div className="bg-white rounded-2xl border border-gold-200 p-6 text-gold-700">
@@ -118,7 +114,7 @@ export default function Customers() {
         {!loading && filtered.length > 0 && (
           <>
             {/* Desktop table */}
-            <div className="hidden md:block bg-white rounded-2xl border border-gold-200 overflow-hidden">
+            <div className="hidden md:block bg-white rounded-2xl border border-gold-200 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gold-100 text-gold-900">
                   <tr>
@@ -126,7 +122,10 @@ export default function Customers() {
                     <th className="text-left px-4 py-3 font-semibold">Phone</th>
                     <th className="text-left px-4 py-3 font-semibold">ID Number</th>
                     <th className="text-left px-4 py-3 font-semibold">Address</th>
-                    <th className="text-right px-4 py-3 font-semibold">Actions</th>
+                    <th className="text-left px-4 py-3 font-semibold">Added</th>
+                    {isAdmin && (
+                      <th className="text-right px-4 py-3 font-semibold">Actions</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -136,24 +135,29 @@ export default function Customers() {
                       <td className="px-4 py-3 text-gold-700">{c.phone || '—'}</td>
                       <td className="px-4 py-3 text-gold-700">{c.id_number || '—'}</td>
                       <td className="px-4 py-3 text-gold-700">{c.address || '—'}</td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex gap-2">
-                          <button
-                            onClick={() => openEdit(c)}
-                            className="p-2 rounded-lg hover:bg-gold-100 text-gold-700"
-                            title="Edit"
-                          >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            onClick={() => setDeleting(c)}
-                            className="p-2 rounded-lg hover:bg-red-100 text-red-600"
-                            title="Delete"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
+                      <td className="px-4 py-3 text-gold-600 text-xs whitespace-nowrap">
+                        {c.created_at ? new Date(c.created_at).toLocaleString() : '—'}
                       </td>
+                      {isAdmin && (
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex gap-2">
+                            <button
+                              onClick={() => openEdit(c)}
+                              className="p-2 rounded-lg hover:bg-gold-100 text-gold-700"
+                              title="Edit"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                            <button
+                              onClick={() => setDeleting(c)}
+                              className="p-2 rounded-lg hover:bg-red-100 text-red-600"
+                              title="Delete"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -163,10 +167,7 @@ export default function Customers() {
             {/* Mobile cards */}
             <div className="md:hidden space-y-3">
               {filtered.map((c) => (
-                <div
-                  key={c.id}
-                  className="bg-white rounded-2xl border border-gold-200 p-4"
-                >
+                <div key={c.id} className="bg-white rounded-2xl border border-gold-200 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold text-gold-900 truncate">{c.full_name}</p>
@@ -187,23 +188,28 @@ export default function Customers() {
                           </p>
                         )}
                       </div>
+                      <p className="text-xs text-gold-500 mt-1">
+                        Added {c.created_at ? new Date(c.created_at).toLocaleString() : '—'}
+                      </p>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <button
-                        onClick={() => openEdit(c)}
-                        className="p-2 rounded-lg bg-gold-50 text-gold-700"
-                        title="Edit"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        onClick={() => setDeleting(c)}
-                        className="p-2 rounded-lg bg-red-50 text-red-600"
-                        title="Delete"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
+                    {isAdmin && (
+                      <div className="flex flex-col gap-1">
+                        <button
+                          onClick={() => openEdit(c)}
+                          className="p-2 rounded-lg bg-gold-50 text-gold-700"
+                          title="Edit"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => setDeleting(c)}
+                          className="p-2 rounded-lg bg-red-50 text-red-600"
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -212,7 +218,6 @@ export default function Customers() {
         )}
       </div>
 
-      {/* Add/Edit modal */}
       {formOpen && (
         <CustomerForm
           customer={editing}
@@ -221,7 +226,6 @@ export default function Customers() {
         />
       )}
 
-      {/* Delete confirmation */}
       {deleting && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl border border-gold-200 p-6 max-w-sm w-full">
