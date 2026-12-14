@@ -7,9 +7,10 @@ import Customers from './pages/Customers'
 import Transactions from './pages/Transactions'
 import Expenses from './pages/Expenses'
 import Loans from './pages/Loans'
+import Reports from './pages/Reports'
 
 export default function App() {
-  const { user, loading } = useAuth()
+  const { user, loading, isAdmin } = useAuth()
   const [page, setPage] = useState('dashboard')
 
   if (loading) {
@@ -29,6 +30,21 @@ export default function App() {
       {page === 'transactions' && <Transactions />}
       {page === 'expenses' && <Expenses />}
       {page === 'loans' && <Loans />}
+      {page === 'reports' && isAdmin && <Reports />}
+      {page === 'users' && isAdmin && <Placeholder title="Users" />}
     </Layout>
+  )
+}
+
+function Placeholder({ title }) {
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gold-900">{title}</h2>
+      <div className="mt-4 bg-white rounded-2xl shadow border border-gold-200 p-6">
+        <p className="text-sm text-gold-700">
+          The {title} module will be built in a coming step.
+        </p>
+      </div>
+    </div>
   )
 }
