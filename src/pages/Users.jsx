@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { Search, Shield, UserX, UserCheck, ShieldAlert } from 'lucide-react'
+import AddUserForm from '../components/AddUserForm'
+import { Search, Shield, UserX, UserCheck, ShieldAlert, Plus } from 'lucide-react'
 
 export default function Users() {
   const { user: currentUser } = useAuth()
@@ -10,6 +11,7 @@ export default function Users() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [busyId, setBusyId] = useState(null)
+  const [addOpen, setAddOpen] = useState(false)
 
   async function load() {
     setLoading(true)
@@ -38,18 +40,12 @@ export default function Users() {
   }, [users, search])
 
   async function toggleActive(u) {
-    if (u.id === currentUser.id) {
-      alert("You can't deactivate your own account.")
-      return
-    }
+    if (u.id === currentUser.id) return alert("You can't deactivate your own account.")
     const next = !u.is_active
     if (!confirm(`${next ? 'Reactivate' : 'Deactivate'} ${u.full_name || u.email}?`)) return
 
     setBusyId(u.id)
-    const { error } = await supabase
-      .from('profiles')
-      .update({ is_active: next })
-      .eq('id', u.id)
+    const { error } = await supabase.from('profiles').update({ is_active: next }).eq('id', u.id)
     setBusyId(null)
 
     if (error) alert(error.message)
@@ -57,18 +53,12 @@ export default function Users() {
   }
 
   async function toggleRole(u) {
-    if (u.id === currentUser.id) {
-      alert("You can't change your own role.")
-      return
-    }
+    if (u.id === currentUser.id) return alert("You can't change your own role.")
     const next = u.role === 'admin' ? 'agent' : 'admin'
     if (!confirm(`Make ${u.full_name || u.email} an ${next}?`)) return
 
     setBusyId(u.id)
-    const { error } = await supabase
-      .from('profiles')
-      .update({ role: next })
-      .eq('id', u.id)
+    const { error } = await supabase.from('profiles').update({ role: next }).eq('id', u.id)
     setBusyId(null)
 
     if (error) alert(error.message)
@@ -84,6 +74,12 @@ export default function Users() {
             {users.length} user{users.length === 1 ? '' : 's'} • Manage roles and access
           </p>
         </div>
+        <button
+          onClick={() => setAddOpen(true)}
+          className="inline-flex items-center justify-center gap-2 bg-gold-600 hover:bg-gold-700 text-white font-semibold px-4 py-2.5 rounded-lg"
+        >
+          <Plus size={18} /> Add User
+        </button>
       </div>
 
       <div className="mt-4 relative">
@@ -115,6 +111,7 @@ export default function Users() {
 
         {!loading && filtered.length > 0 && (
           <>
+            {/* Desktop table */}
             <div className="hidden md:block bg-white rounded-2xl border border-gold-200 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gold-100 text-gold-900">
@@ -149,7 +146,7 @@ export default function Users() {
                                 : 'bg-gray-100 text-gray-700'
                             }`}
                           >
-                            {u.role === 'admin' ? <Shield size={12} /> : null}
+                            {u.role === 'admin' && <Shield size={12} />}
                             {u.role}
                           </span>
                         </td>
@@ -166,7 +163,6 @@ export default function Users() {
                               onClick={() => toggleRole(u)}
                               disabled={isSelf || busy}
                               className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold rounded-lg border border-gold-300 text-gold-800 hover:bg-gold-50 disabled:opacity-40"
-                              title="Toggle role"
                             >
                               <ShieldAlert size={14} />
                               {u.role === 'admin' ? 'Make agent' : 'Make admin'}
@@ -179,7 +175,6 @@ export default function Users() {
                                   ? 'border border-red-300 text-red-700 hover:bg-red-50'
                                   : 'border border-green-300 text-green-700 hover:bg-green-50'
                               }`}
-                              title={u.is_active ? 'Deactivate' : 'Reactivate'}
                             >
                               {u.is_active ? <UserX size={14} /> : <UserCheck size={14} />}
                               {u.is_active ? 'Deactivate' : 'Reactivate'}
@@ -193,6 +188,7 @@ export default function Users() {
               </table>
             </div>
 
+            {/* Mobile cards */}
             <div className="md:hidden space-y-3">
               {filtered.map((u) => {
                 const isSelf = u.id === currentUser.id
@@ -255,6 +251,13 @@ export default function Users() {
           </>
         )}
       </div>
+
+      {addOpen && (
+        <AddUserForm
+          onClose={() => setAddOpen(false)}
+          onSaved={load}
+        />
+      )}
     </div>
   )
 }
