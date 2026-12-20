@@ -7,6 +7,7 @@ import Customers from './pages/Customers'
 import Transactions from './pages/Transactions'
 import Expenses from './pages/Expenses'
 import Loans from './pages/Loans'
+import GoldStock from './pages/GoldStock'
 import Reports from './pages/Reports'
 import Users from './pages/Users'
 import AuditLog from './pages/AuditLog'
@@ -33,6 +34,7 @@ export default function App() {
       {page === 'transactions' && <Transactions />}
       {page === 'expenses' && <Expenses />}
       {page === 'loans' && <Loans />}
+      {page === 'stock' && <GoldStock />}
       {page === 'reports' && isAdmin && <Reports />}
       {page === 'users' && isAdmin && <Users />}
       {page === 'audit' && isAdmin && <AuditLog />}
