@@ -8,6 +8,8 @@ import {
   HandCoins,
   FileBarChart,
   UserCog,
+  ScrollText,
+  CalendarCheck,
   LogOut,
   Menu,
 } from 'lucide-react'
@@ -20,6 +22,8 @@ const navItems = [
   { key: 'loans',        label: 'Loans',        icon: HandCoins },
   { key: 'reports',      label: 'Reports',      icon: FileBarChart, adminOnly: true },
   { key: 'users',        label: 'Users',        icon: UserCog,      adminOnly: true },
+  { key: 'audit',        label: 'Audit Log',    icon: ScrollText,   adminOnly: true },
+  { key: 'dayclose',     label: 'Day Close',    icon: CalendarCheck, adminOnly: true },
 ]
 
 export default function Layout({ current, onNavigate, children }) {

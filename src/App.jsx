@@ -9,6 +9,8 @@ import Expenses from './pages/Expenses'
 import Loans from './pages/Loans'
 import Reports from './pages/Reports'
 import Users from './pages/Users'
+import AuditLog from './pages/AuditLog'
+import DayClose from './pages/DayClose'
 
 export default function App() {
   const { user, loading, isAdmin } = useAuth()
@@ -33,6 +35,8 @@ export default function App() {
       {page === 'loans' && <Loans />}
       {page === 'reports' && isAdmin && <Reports />}
       {page === 'users' && isAdmin && <Users />}
+      {page === 'audit' && isAdmin && <AuditLog />}
+      {page === 'dayclose' && isAdmin && <DayClose />}
     </Layout>
   )
 }
